@@ -41,6 +41,7 @@ export const BREEDS = [
   "Goldendoodle",
   "Great Dane",
   "Greyhound",
+  "Greyhound (mini)",
   "Havanese",
   "Irish Setter",
   "Jack Russell Terrier",
