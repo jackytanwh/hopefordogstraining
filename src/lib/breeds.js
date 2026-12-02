@@ -28,6 +28,7 @@ export const BREEDS = [
   "Cockapoo",
   "Coton de Tulear",
   "Dachshund",
+  "Dachshund (mini)",
   "Dalmatian",
   "Doberman Pinscher* (restricted breed)",
   "English Bulldog",
