@@ -11,33 +11,9 @@ import { base44 } from "@/api/base44Client";
 import { Loader2, AlertCircle, Clock } from "lucide-react";
 import { differenceInYears, differenceInMonths } from "date-fns";
 import { CEASED_BREED_MESSAGE, isCeasedBreed } from "@/lib/breedPolicy";
+import { BREEDS } from "@/lib/breeds";
 
-const commonBreeds = [
-  "Alaskan Malamute",
-  "American Cocker Spaniel",
-  "American Pit Bull Terrier* (restricted breed in Singapore)",
-  "American Staffordshire Terrier* (restricted breed)",
-  "Australian Cattle Dog", "Australian Shepherd", "Basset Hound", "Beagle",
-  "Belgian Malinois", "Bernedoodle", "Bernedoodle (mini)", "Bernese Mountain Dog", "Bichon Frisé", "Border Collie",
-  "Boston Terrier", "Boxer", "English Bulldog", "Bullmastiff",
-  "Cairn Terrier", "Cavalier King Charles Spaniel", "Cavapoo", "Chihuahua",
-  "Chow Chow", "Chowsky", "English Cocker Spaniel", "Cockapoo",
-  "Coton de Tulear", "Dachshund", "Dalmatian", "Doberman Pinscher* (restricted breed)",
-  "English Setter", "English Springer Spaniel", "French Bulldog",
-  "German Shepherd Dog* (restricted breed)", "Goldendoodle", "Golden Retriever", "Great Dane",
-  "Greyhound", "Havanese", "Irish Setter",
-  "Jack Russell Terrier", "Japanese Spitz", "Jindo", "Jindo Crossed", "Keeshond", "Labradoodle", "Labrador Retriever",
-  "Lagotto", "Lhasa Apso", "Maltese", "Maltipoo", "Mame Shiba", "Miniature Pinscher",
-  "Miniature Schnauzer", "Morkie", "Papillon", "Pekingese", "Pembroke Welsh Corgi",
-  "Pointer (German Shorthaired Pointer, English Pointer)", "Pomeranian", "Pomsky",
-  "Poodle (Toy)", "Poodle (Mini)", "Poodle (Standard)",
-  "Rottweiler* (restricted breed)", "Samoyed", "Schnauzer (Mini)", "Schnauzer (Standard, Giant)",
-  "Scottish Terrier", "Sheepadoodle", "Shetland Sheepdog (Sheltie)", "Shiba Inu", "Shih Tzu",
-  "Siberian Husky", "Silky Terrier", "Singapore Special",
-  "Staffordshire Bull Terrier* (restricted breed)",
-  "West Highland White Terrier (Westie)", "Whippet", "Yorkshire Terrier",
-  "Others"
-];
+const commonBreeds = BREEDS;
 
 export default function BehaviouralModificationForm({ service, formData, setFormData, onNext, onBack }) {
   const [errors, setErrors] = useState({});
@@ -303,6 +279,7 @@ export default function BehaviouralModificationForm({ service, formData, setForm
                 <SelectValue placeholder="Select breed" />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="Others">Others</SelectItem>
                 {commonBreeds.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}
               </SelectContent>
             </Select>
