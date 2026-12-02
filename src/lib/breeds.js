@@ -54,8 +54,6 @@ export const BREEDS = [
   "Maltese",
   "Maltipoo",
   "Mame Shiba",
-  "Miniature Pinscher",
-  "Miniature Schnauzer",
   "Morkie",
   "Papillon",
   "Pekingese",
