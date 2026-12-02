@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { base44 } from "@/api/base44Client";
 import { Loader2, AlertCircle } from "lucide-react";
 import { differenceInYears, differenceInMonths } from "date-fns";
-import { CEASED_BREED_MESSAGE, isCeasedBreed } from "@/lib/breedPolicy";
+import { CEASED_BREED_MESSAGE, isCeasedBreed, breedTextClass } from "@/lib/breedPolicy";
 import { BREEDS } from "@/lib/breeds";
 
 const commonBreeds = BREEDS;
@@ -355,7 +355,7 @@ export default function FurkidInformation({ service, formData, setFormData, onNe
                   <SelectContent>
                     <SelectItem value="Others">Others</SelectItem>
                     {commonBreeds.filter(breed => breed !== 'Others').map(breed => (
-                      <SelectItem key={breed} value={breed}>{breed}</SelectItem>
+                      <SelectItem key={breed} value={breed} className={breedTextClass(breed)}>{breed}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>

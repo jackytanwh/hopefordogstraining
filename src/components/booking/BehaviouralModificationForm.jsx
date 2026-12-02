@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { base44 } from "@/api/base44Client";
 import { Loader2, AlertCircle, Clock } from "lucide-react";
 import { differenceInYears, differenceInMonths } from "date-fns";
-import { CEASED_BREED_MESSAGE, isCeasedBreed } from "@/lib/breedPolicy";
+import { CEASED_BREED_MESSAGE, isCeasedBreed, breedTextClass } from "@/lib/breedPolicy";
 import { BREEDS } from "@/lib/breeds";
 
 const commonBreeds = BREEDS;
@@ -280,7 +280,7 @@ export default function BehaviouralModificationForm({ service, formData, setForm
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="Others">Others</SelectItem>
-                {commonBreeds.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+                {commonBreeds.map(b => <SelectItem key={b} value={b} className={breedTextClass(b)}>{b}</SelectItem>)}
               </SelectContent>
             </Select>
             {showCustomBreed && <Input value={formData.furkidBreed || ''} onChange={(e) => handleInputChange('furkidBreed', e.target.value)} placeholder="Enter breed" className="mt-2" />}
