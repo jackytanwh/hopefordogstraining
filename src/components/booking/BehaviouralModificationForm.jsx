@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { base44 } from "@/api/base44Client";
 import { Loader2, AlertCircle, Clock } from "lucide-react";
 import { differenceInYears, differenceInMonths } from "date-fns";
+import { CEASED_BREED_MESSAGE, isCeasedBreed } from "@/lib/breedPolicy";
 
 const commonBreeds = [
   "Alaskan Malamute",
@@ -42,6 +43,7 @@ export default function BehaviouralModificationForm({ service, formData, setForm
   const [errors, setErrors] = useState({});
   const [uploading, setUploading] = useState(false);
   const [showCustomBreed, setShowCustomBreed] = useState(false);
+  const [ceasedBreedWarning, setCeasedBreedWarning] = useState(false);
 
   const isCanineAssessment = service.id === 'canine_assessment';
 
@@ -55,6 +57,11 @@ export default function BehaviouralModificationForm({ service, formData, setForm
   };
 
   const handleBreedSelect = (value) => {
+    if (isCeasedBreed(value)) {
+      setCeasedBreedWarning(true);
+      return;
+    }
+    setCeasedBreedWarning(false);
     if (value === 'Others') {
       setShowCustomBreed(true);
       handleInputChange('furkidBreed', '');
@@ -300,6 +307,12 @@ export default function BehaviouralModificationForm({ service, formData, setForm
               </SelectContent>
             </Select>
             {showCustomBreed && <Input value={formData.furkidBreed || ''} onChange={(e) => handleInputChange('furkidBreed', e.target.value)} placeholder="Enter breed" className="mt-2" />}
+            {ceasedBreedWarning && (
+              <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                <span>{CEASED_BREED_MESSAGE}</span>
+              </p>
+            )}
             {errors.furkidBreed && <p className="text-sm text-red-600">{errors.furkidBreed}</p>}
           </div>
 

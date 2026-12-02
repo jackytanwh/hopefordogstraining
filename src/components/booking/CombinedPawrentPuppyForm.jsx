@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { base44 } from "@/api/base44Client";
 import { Loader2, AlertCircle } from "lucide-react";
 import { differenceInYears, differenceInMonths } from "date-fns";
+import { CEASED_BREED_MESSAGE, isCeasedBreed } from "@/lib/breedPolicy";
 
 const commonBreeds = [
   "Alaskan Malamute",
@@ -43,6 +44,7 @@ export default function CombinedPawrentPuppyForm({ service, formData, setFormDat
   const [uploading, setUploading] = useState(false);
   const [uploadingProof, setUploadingProof] = useState(false);
   const [showCustomBreed, setShowCustomBreed] = useState(false);
+  const [ceasedBreedWarning, setCeasedBreedWarning] = useState(false);
 
   const formDataRef = useRef(formData);
   useEffect(() => { formDataRef.current = formData; });
@@ -154,6 +156,11 @@ export default function CombinedPawrentPuppyForm({ service, formData, setFormDat
   }, [furkid?.dobMonth, furkid?.dobDay, furkid?.dobYear]);
 
   const handleBreedSelect = (value) => {
+    if (isCeasedBreed(value)) {
+      setCeasedBreedWarning(true);
+      return;
+    }
+    setCeasedBreedWarning(false);
     if (value === 'Others') {
       setShowCustomBreed(true);
       handleFurkidChange('furkidBreed', '');
@@ -494,6 +501,13 @@ export default function CombinedPawrentPuppyForm({ service, formData, setFormDat
                 placeholder="Enter breed name"
                 className={errors.furkid_furkidBreed ? 'border-red-500 mt-2' : 'mt-2'}
               />
+            )}
+            
+            {ceasedBreedWarning && (
+              <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                <span>{CEASED_BREED_MESSAGE}</span>
+              </p>
             )}
             
             {errors.furkid_furkidBreed && (

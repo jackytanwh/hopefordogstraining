@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { base44 } from "@/api/base44Client";
 import { Loader2, AlertCircle } from "lucide-react";
 import { differenceInYears, differenceInMonths } from "date-fns";
+import { CEASED_BREED_MESSAGE, isCeasedBreed } from "@/lib/breedPolicy";
 
 const commonBreeds = [
   "Alaskan Malamute",
@@ -44,6 +45,7 @@ export default function FurkidInformation({ service, formData, setFormData, onNe
   const [uploading, setUploading] = useState({});
   const [uploadingProof, setUploadingProof] = useState({});
   const [customBreeds, setCustomBreeds] = useState({});
+  const [ceasedBreedWarning, setCeasedBreedWarning] = useState(false);
 
   const numberOfFurkids = isMultiEntryForm ? 1 : (isFYOG ? (kinderPuppyCount || formData.numberOfFurkids || formData.basicMannersFYOGCount || 1) : 1);
 
@@ -89,6 +91,11 @@ export default function FurkidInformation({ service, formData, setFormData, onNe
 
   const handleBreedSelect = (furkidIndex, value) => {
     const actualIndex = isMultiEntryForm ? multiEntryIndex : furkidIndex;
+    if (isCeasedBreed(value)) {
+      setCeasedBreedWarning(true);
+      return;
+    }
+    setCeasedBreedWarning(false);
     if (value === 'Others') {
       setCustomBreeds({ ...customBreeds, [actualIndex]: true });
       handleInputChange(furkidIndex, 'furkidBreed', '');
@@ -385,6 +392,13 @@ export default function FurkidInformation({ service, formData, setFormData, onNe
                     placeholder="Enter breed name"
                     className={errors[`${prefix}furkidBreed`] ? 'border-red-500 mt-2' : 'mt-2'}
                   />
+                )}
+                
+                {ceasedBreedWarning && (
+                  <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2 flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                    <span>{CEASED_BREED_MESSAGE}</span>
+                  </p>
                 )}
                 
                 {errors[`${prefix}furkidBreed`] && (
