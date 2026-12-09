@@ -24,7 +24,7 @@ const TERMS = [
   },
   {
     id: 'individual',
-    html: 'I understand that every puppy is an individual, and that progress is influenced by <strong>factors such as genetics, health, diet, environment, emotional well-being, and guardians' participation.</strong> Therefore, specific training outcomes or timelines cannot be guaranteed.',
+    html: 'I understand that every puppy is an individual, and that progress is influenced by <strong>factors such as genetics, health, diet, environment, emotional well-being, and guardians\' participation.</strong> Therefore, specific training outcomes or timelines cannot be guaranteed.',
   },
   {
     id: 'refund',
