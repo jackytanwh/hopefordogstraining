@@ -59,7 +59,7 @@ export default function KinderPuppyTerms({ onNext, onBack }) {
           Terms &amp; Conditions
         </CardTitle>
         <p className="text-sm text-slate-500 mt-1">Please read and acknowledge all terms before proceeding with your booking.</p>
-        <p className="text-sm text-red-600 font-medium mt-2">Kindly note we DO NOT accept puppies sleeping on the balcony, outdoors, or in cages.</p>
+        <p className="text-sm text-[#fccc93] font-medium mt-2">Kindly note we DO NOT accept puppies sleeping on the balcony, outdoors, or in cages.</p>
       </CardHeader>
       <CardContent className="p-6 space-y-5">
         {TERMS.map((term) => (
