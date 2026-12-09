@@ -8,7 +8,7 @@ import { PawPrint } from "lucide-react";
 const TERMS = [
   {
     id: 'curriculum',
-    html: 'I have reviewed the curriculum and understand that puppy training extends beyond teaching basic cues or addressing potty training alone. The programme is designed to <strong>support my puppy\'s overall development and long-term success.</strong>',
+    html: 'I have reviewed the curriculum and understand that puppy training extends beyond teaching basic cues or potty training. The programme is designed to <strong>support my puppy\'s overall development and long-term success.</strong>',
   },
   {
     id: 'potty',
