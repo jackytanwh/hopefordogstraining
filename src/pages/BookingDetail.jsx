@@ -26,6 +26,7 @@ import CanineAssessmentDetails from "../components/booking/CanineAssessmentDetai
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Calendar as CalendarPicker } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { calculateSessionRemovalUpdate } from "@/lib/bookingPricing";
 
 const statusColors = { pending: "bg-yellow-100 text-yellow-800 border-yellow-200", confirmed: "bg-green-100 text-green-800 border-green-200", completed: "bg-blue-100 text-blue-800 border-blue-200", cancelled: "bg-red-100 text-red-800 border-red-200", paused: "bg-purple-100 text-purple-800 border-purple-200", resumed: "bg-green-100 text-green-800 border-green-200" };
 
@@ -57,6 +58,7 @@ export default function BookingDetail() {
   const [showResendConfirm, setShowResendConfirm] = useState(false);
   const [resending, setResending] = useState(false);
   const [resendSuccess, setResendSuccess] = useState(false);
+  const [sessionToDelete, setSessionToDelete] = useState(null);
   const loadBooking = useCallback(async () => {
     if (!bookingId) {
       setLoading(false);
@@ -365,9 +367,20 @@ export default function BookingDetail() {
     }
   };
 
-  const handleDeleteSession = async (idx) => {
-    const updated = (booking.session_dates || []).filter((_, i) => i !== idx);
-    await base44.entities.Booking.update(bookingId, { session_dates: updated });
+  const handleConfirmDeleteSession = async () => {
+    if (sessionToDelete === null || !booking) return;
+    const pricing = calculateSessionRemovalUpdate(booking);
+    const updated = (booking.session_dates || []).filter((_, i) => i !== sessionToDelete);
+    setSessionToDelete(null);
+    await base44.entities.Booking.update(bookingId, {
+      session_dates: updated,
+      base_price: pricing.base_price,
+      adoption_discount: pricing.adoption_discount,
+      promo_discount: pricing.promo_discount,
+      weekend_surcharge: pricing.weekend_surcharge,
+      total_sentosa_surcharge: pricing.total_sentosa_surcharge,
+      total_price: pricing.total_price,
+    });
     await loadBooking();
   };
 
@@ -1079,7 +1092,7 @@ export default function BookingDetail() {
                             </Badge>
                           )}
                           {isCancelled && <Badge variant="secondary" className="bg-red-100 text-red-800 border border-red-300 text-xs">Cancelled</Badge>}
-                          <Button size="icon" variant="ghost" className="h-7 w-7 text-red-500 hover:text-red-700 hover:bg-red-50" onClick={() => handleDeleteSession(idx)} title="Delete session">
+                          <Button size="icon" variant="ghost" className="h-7 w-7 text-red-500 hover:text-red-700 hover:bg-red-50" onClick={() => setSessionToDelete(idx)} title="Delete session">
                             <Trash2 className="w-3.5 h-3.5" />
                           </Button>
                         </div>
@@ -1823,7 +1836,7 @@ export default function BookingDetail() {
                               </Badge>
                             )}
                             {isCancelled && <Badge variant="secondary" className="bg-red-100 text-red-800 border border-red-300 text-xs">Cancelled</Badge>}
-                            <Button size="icon" variant="ghost" className="h-7 w-7 text-red-500 hover:text-red-700 hover:bg-red-50" onClick={() => handleDeleteSession(idx)} title="Delete session">
+                            <Button size="icon" variant="ghost" className="h-7 w-7 text-red-500 hover:text-red-700 hover:bg-red-50" onClick={() => setSessionToDelete(idx)} title="Delete session">
                               <Trash2 className="w-3.5 h-3.5" />
                             </Button>
                           </div>
@@ -2040,11 +2053,33 @@ export default function BookingDetail() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <AlertDialog open={sessionToDelete !== null} onOpenChange={(open) => !open && setSessionToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Session</AlertDialogTitle>
+            <AlertDialogDescription>
+              {sessionToDelete !== null && booking.session_dates?.[sessionToDelete]?.date ? (
+                <>
+                  Removing Session {booking.session_dates[sessionToDelete].session_number || sessionToDelete + 1} on {format(parseISO(booking.session_dates[sessionToDelete].date), 'EEEE, MMM d, yyyy')} reduces this booking's total by <strong>${calculateSessionRemovalUpdate(booking).deducted.toFixed(2)}</strong> and updates your revenue reports.
+                </>
+              ) : (
+                'Remove this session from the booking?'
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDeleteSession} className="bg-red-600 hover:bg-red-700">Delete Session</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Booking</AlertDialogTitle>
-            <AlertDialogDescription>Are you sure you want to delete this booking? This action cannot be undone.</AlertDialogDescription>
+            <AlertDialogDescription>
+              Are you sure you want to delete this booking? This action cannot be undone. Deleting it removes <strong>${(booking.total_price || 0).toFixed(2)}</strong> from your revenue reports.
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
