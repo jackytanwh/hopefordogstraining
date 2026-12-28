@@ -11,6 +11,12 @@ export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
 
+    // Admin-only: this reads every pending booking, calls HitPay and can confirm bookings.
+    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+    if (!user || user.role !== 'admin') {
+      return Response.json({ error: 'Forbidden: admin access required' }, { status: 403 });
+    }
+
     const HITPAY_API_KEY = secrets.get("HITPAY_API_KEY");
     if (!HITPAY_API_KEY) {
       return Response.json({ error: 'HitPay API key not configured' }, { status: 500 });
@@ -93,12 +99,17 @@ export default async function(req: Request): Promise<Response> {
       }
     }
 
+    if (errors.length > 0) {
+      console.warn('⚠️ reconcilePendingPayments errors:', JSON.stringify(errors));
+    }
+
+    // Counts only — booking identifiers stay in the server logs.
     return Response.json({
       ok: true,
       checked: candidates.length,
-      confirmed,
-      still_pending: stillPending,
-      errors,
+      confirmed: confirmed.length,
+      still_pending: stillPending.length,
+      errors: errors.length,
     });
   } catch (error: any) {
     console.error('❌ reconcilePendingPayments error:', error);
