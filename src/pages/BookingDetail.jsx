@@ -73,7 +73,7 @@ export default function BookingDetail() {
       
       setBooking(foundBooking);
       setAdminNotes(foundBooking?.admin_notes || '');
-      setBookings(bookingsData.filter(b => b.booking_status !== 'cancelled' && b.id !== bookingId));
+      setBookings(bookingsData.filter(b => b.booking_status !== 'cancelled' && b.booking_status !== 'paused' && b.id !== bookingId));
       
       // Load group schedule if needed
       if (foundBooking?.service_type === 'basic_manners_group_class') {

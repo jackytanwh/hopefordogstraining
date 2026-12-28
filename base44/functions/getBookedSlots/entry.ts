@@ -13,7 +13,8 @@ Deno.serve(async (req) => {
     // Strip all personal data — only expose slot timing
     const bookedSlots = [];
     for (const booking of allBookings) {
-      if (booking.booking_status === 'cancelled') continue;
+      // Cancelled and paused bookings do not hold their session times
+      if (booking.booking_status === 'cancelled' || booking.booking_status === 'paused') continue;
       if (!booking.session_dates) continue;
       for (const session of booking.session_dates) {
         if (session.date && session.start_time && session.end_time) {
