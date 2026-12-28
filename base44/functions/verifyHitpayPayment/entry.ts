@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 import { secrets } from 'base44:runtime';
+import { paidAmountMatches } from '../../shared/bookingPrice.ts';
 
 export default async function(req: Request): Promise<Response> {
   try {
@@ -57,6 +58,13 @@ export default async function(req: Request): Promise<Response> {
     }
 
     if (isCompleted) {
+      // Only confirm when HitPay collected exactly the amount this booking is owed.
+      const expectedAmount = booking.total_price;
+      if (!paidAmountMatches(paymentRequest.amount, expectedAmount)) {
+        console.warn(`⚠️ Booking ${bookingId} amount mismatch: paid=${paymentRequest.amount}, expected=${expectedAmount}`);
+        return Response.json({ booking_status: booking.booking_status, hitpay_status: hitpayStatus, reason: 'amount_mismatch' });
+      }
+
       if (booking.booking_status !== 'confirmed') {
         await base44.asServiceRole.entities.Booking.update(bookingId, {
           booking_status: "confirmed",

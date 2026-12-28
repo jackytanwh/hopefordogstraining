@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 import { secrets } from 'base44:runtime';
+import { getVerifiedTotals, bookingTotalIsVerified } from '../../shared/bookingPrice.ts';
 
 export default async function(req: Request): Promise<Response> {
   try {
@@ -9,11 +10,34 @@ export default async function(req: Request): Promise<Response> {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { bookingId, amount, clientEmail, clientName } = await req.json();
+    const { bookingId, clientEmail, clientName } = await req.json();
 
-    if (!bookingId || amount === undefined || amount === null) {
-      return Response.json({ error: 'bookingId and amount are required' }, { status: 400 });
+    if (!bookingId) {
+      return Response.json({ error: 'bookingId is required' }, { status: 400 });
     }
+
+    // The payable amount is always derived from the stored booking, never from the request.
+    const booking = await base44.asServiceRole.entities.Booking.get(bookingId).catch(() => null);
+    if (!booking) {
+      return Response.json({ error: 'Booking not found' }, { status: 404 });
+    }
+
+    const isOwner = booking.created_by_id === user.id || user.role === 'admin';
+    if (!isOwner) {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    if (booking.booking_status === 'confirmed') {
+      return Response.json({ error: 'This booking is already paid' }, { status: 409 });
+    }
+
+    const verifiedTotals = await getVerifiedTotals(base44, booking);
+    if (!verifiedTotals || !bookingTotalIsVerified(booking.total_price, verifiedTotals)) {
+      console.warn(`⚠️ Booking ${bookingId} total could not be verified: stored=${booking.total_price}, computed=${JSON.stringify(verifiedTotals)}`);
+      return Response.json({ error: 'This booking total could not be verified. Please refresh the page and try again.' }, { status: 409 });
+    }
+
+    const numericAmount = Math.round(Number(booking.total_price) * 100) / 100;
 
     const HITPAY_API_KEY = secrets.get("HITPAY_API_KEY");
     const APP_DOMAIN = secrets.get("APP_DOMAIN");
@@ -21,11 +45,6 @@ export default async function(req: Request): Promise<Response> {
     if (!HITPAY_API_KEY) {
       console.error("❌ HITPAY_API_KEY not configured");
       return Response.json({ error: 'HitPay API key not configured' }, { status: 500 });
-    }
-
-    const numericAmount = Number(amount);
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-      return Response.json({ error: 'Invalid amount' }, { status: 400 });
     }
 
     let appDomain = (APP_DOMAIN || '').trim().replace(/\/$/, '');

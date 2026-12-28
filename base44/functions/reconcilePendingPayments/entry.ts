@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { secrets } from 'base44:runtime';
+import { paidAmountMatches } from '../../shared/bookingPrice.ts';
 
 // Reconciles bookings that are still "pending" against HitPay: if HitPay
 // reports the payment as completed, the booking is confirmed (and the
@@ -61,6 +62,14 @@ export default async function(req: Request): Promise<Response> {
 
         const hitpayStatus = String(paymentRequest.status || '').toLowerCase();
         if (hitpayStatus === 'completed') {
+          // Only confirm when HitPay collected exactly the amount this booking is owed.
+          const expectedAmount = booking.total_price;
+          if (!paidAmountMatches(paymentRequest.amount, expectedAmount)) {
+            console.warn(`⚠️ Booking ${booking.id} amount mismatch: paid=${paymentRequest.amount}, expected=${expectedAmount}`);
+            errors.push({ bookingId: booking.id, error: 'amount_mismatch' });
+            continue;
+          }
+
           await base44.asServiceRole.entities.Booking.update(booking.id, {
             booking_status: 'confirmed',
             confirmation_date: booking.confirmation_date || new Date().toISOString(),
