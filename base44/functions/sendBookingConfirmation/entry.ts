@@ -169,7 +169,7 @@ function buildConfirmationEmailHtml(booking: any, rawClientName: string, rawFurk
 
     const firstSession = booking.session_dates?.[0];
     const firstDate = firstSession ? formatDate(firstSession.date) : '';
-    const firstTime = firstSession?.start_time || '';
+    const firstTime = escapeHtml(firstSession?.start_time || '');
     const firstDay = firstSession ? getDayOfWeek(firstSession.date) : '';
 
     const isCanineAssessment = serviceType === 'canine_assessment';
@@ -179,9 +179,9 @@ function buildConfirmationEmailHtml(booking: any, rawClientName: string, rawFurk
     if (!isCanineAssessment && booking.session_dates && booking.session_dates.length > 0) {
         const rows = booking.session_dates.map((s: any) => `
             <tr>
-                <td style="padding: 10px 14px; border-bottom: 1px solid #f1f5f9; color: #475569; font-size: 14px;">Session ${s.session_number}</td>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #f1f5f9; color: #475569; font-size: 14px;">Session ${escapeHtml(s.session_number)}</td>
                 <td style="padding: 10px 14px; border-bottom: 1px solid #f1f5f9; color: #1e293b; font-size: 14px; font-weight: 500;">${formatDateShort(s.date)}</td>
-                <td style="padding: 10px 14px; border-bottom: 1px solid #f1f5f9; color: #1e293b; font-size: 14px;">${s.start_time}${s.end_time ? ' – ' + s.end_time : ''}</td>
+                <td style="padding: 10px 14px; border-bottom: 1px solid #f1f5f9; color: #1e293b; font-size: 14px;">${escapeHtml(s.start_time)}${s.end_time ? ' – ' + escapeHtml(s.end_time) : ''}</td>
             </tr>`).join('');
 
         scheduleHtml = `
@@ -514,7 +514,7 @@ Deno.serve(async (req) => {
                     const firstSession = booking.session_dates?.[0];
                     const startDate = firstSession ? formatDate(firstSession.date) : 'TBD';
                     const startDay = firstSession ? getDayOfWeek(firstSession.date) : '';
-                    const startTime = firstSession?.start_time || '';
+                    const startTime = escapeHtml(firstSession?.start_time || '');
                     const serviceType = booking.service_type || '';
                     const isGroupClass = serviceType === 'basic_manners_group_class';
                     const location = escapeHtml(isGroupClass
@@ -544,7 +544,7 @@ Deno.serve(async (req) => {
                     let adminScheduleHtml = '';
                     if (booking.session_dates && booking.session_dates.length > 0) {
                         const sessionRows = booking.session_dates.map((s: any) =>
-                            `<tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-size: 13px; color: #475569;">Session ${s.session_number}</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-size: 13px; color: #1e293b; font-weight: 500;">${formatDateShort(s.date)}</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-size: 13px; color: #1e293b;">${s.start_time}${s.end_time ? ' – ' + s.end_time : ''}</td></tr>`
+                            `<tr><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-size: 13px; color: #475569;">Session ${escapeHtml(s.session_number)}</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-size: 13px; color: #1e293b; font-weight: 500;">${formatDateShort(s.date)}</td><td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-size: 13px; color: #1e293b;">${escapeHtml(s.start_time)}${s.end_time ? ' – ' + escapeHtml(s.end_time) : ''}</td></tr>`
                         ).join('');
                         adminScheduleHtml = `
                         <p><strong>Scheduled Sessions:</strong></p>

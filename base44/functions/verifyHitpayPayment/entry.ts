@@ -5,11 +5,26 @@ import { paidAmountMatches } from '../../shared/bookingPrice.ts';
 export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
+
+    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+    if (!user) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const body = await req.json().catch(() => ({}));
     const bookingId = body?.bookingId;
 
     if (!bookingId) {
       return Response.json({ error: 'bookingId is required' }, { status: 400 });
+    }
+
+    // Only the booking's owner or an admin may read or move its payment status.
+    const booking = await base44.asServiceRole.entities.Booking.get(bookingId).catch(() => null);
+    if (!booking) {
+      return Response.json({ error: 'Booking not found' }, { status: 404 });
+    }
+    if (booking.created_by_id !== user.id && user.role !== 'admin') {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const HITPAY_API_KEY = secrets.get("HITPAY_API_KEY");
@@ -45,17 +60,11 @@ export default async function(req: Request): Promise<Response> {
 
     if (!paymentRequest) {
       // No payment request found yet on HitPay — payment may not have completed.
-      const current = await base44.asServiceRole.entities.Booking.get(bookingId).catch(() => null);
-      return Response.json({ booking_status: current?.booking_status || 'pending', hitpay_status: 'not_found' });
+      return Response.json({ booking_status: booking.booking_status || 'pending', hitpay_status: 'not_found' });
     }
 
     const hitpayStatus = String(paymentRequest.status || '').toLowerCase();
     const isCompleted = hitpayStatus === 'completed';
-
-    const booking = await base44.asServiceRole.entities.Booking.get(bookingId).catch(() => null);
-    if (!booking) {
-      return Response.json({ error: 'Booking not found' }, { status: 404 });
-    }
 
     if (isCompleted) {
       // Only confirm when HitPay collected exactly the amount this booking is owed.

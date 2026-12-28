@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
             booking.session_dates.forEach((s: any) => {
                 const d = new Date(s.date);
                 const fmt = d.toLocaleDateString('en-SG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-                sessionTableRows += `<tr><td style="padding: 10px 12px; border-bottom: 1px solid #f1f5f9; color: #475569; font-size: 14px;">Session ${s.session_number}</td><td style="padding: 10px 12px; border-bottom: 1px solid #f1f5f9; color: #334155; font-size: 14px;">${fmt}</td><td style="padding: 10px 12px; border-bottom: 1px solid #f1f5f9; color: #334155; font-size: 14px;">${s.start_time}${s.end_time ? ' – ' + s.end_time : ''}</td></tr>`;
+                sessionTableRows += `<tr><td style="padding: 10px 12px; border-bottom: 1px solid #f1f5f9; color: #475569; font-size: 14px;">Session ${escapeHtml(s.session_number)}</td><td style="padding: 10px 12px; border-bottom: 1px solid #f1f5f9; color: #334155; font-size: 14px;">${fmt}</td><td style="padding: 10px 12px; border-bottom: 1px solid #f1f5f9; color: #334155; font-size: 14px;">${escapeHtml(s.start_time)}${s.end_time ? ' – ' + escapeHtml(s.end_time) : ''}</td></tr>`;
                 sessionListWa += `\nSession ${s.session_number}: ${fmt} at ${s.start_time}`;
             });
         }

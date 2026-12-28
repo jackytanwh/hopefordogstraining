@@ -40,9 +40,9 @@ function buildReminderHtml(booking, session, rawClientName, rawFurkidName) {
   const furkidName = escapeHtml(rawFurkidName);
   const serviceName = escapeHtml(booking.service_name || 'Training Service');
   const sessionDate = formatDate(session.date);
-  const startTime = session.start_time || '';
-  const endTime = session.end_time || '';
-  const sessionNum = session.session_number || '';
+  const startTime = escapeHtml(session.start_time || '');
+  const endTime = escapeHtml(session.end_time || '');
+  const sessionNum = escapeHtml(session.session_number || '');
   const serviceType = booking.service_type || '';
   const isGroupClass = serviceType === 'basic_manners_group_class';
   const address = isGroupClass

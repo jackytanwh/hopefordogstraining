@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
             </tr>
             <tr style="background: #f1f5f9;">
               <td style="padding: 10px; font-weight: bold; border: 1px solid #e2e8f0;">Session</td>
-              <td style="padding: 10px; border: 1px solid #e2e8f0;">Session ${sessionNum} — ${session.date}${session.start_time ? ` at ${session.start_time}` : ''}</td>
+              <td style="padding: 10px; border: 1px solid #e2e8f0;">Session ${escapeHtml(sessionNum)} — ${escapeHtml(session.date)}${session.start_time ? ` at ${escapeHtml(session.start_time)}` : ''}</td>
             </tr>
             <tr>
               <td style="padding: 10px; font-weight: bold; border: 1px solid #e2e8f0;">Email</td>
