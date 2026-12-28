@@ -13,6 +13,12 @@ export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
 
+    // Admin-only: this reads all pending bookings and mutates them.
+    const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+    if (!user || user.role !== 'admin') {
+      return Response.json({ error: 'Forbidden: admin access required' }, { status: 403 });
+    }
+
     const cutoff = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const pending = await base44.asServiceRole.entities.Booking.filter({ booking_status: 'pending' });
 
@@ -73,7 +79,7 @@ export default async function(req) {
       stale.map(b => ({ id: b.id, pending_alert_sent_at: new Date().toISOString() }))
     );
 
-    return Response.json({ ok: true, stale_count: stale.length, alerted: stale.map(b => b.id) });
+    return Response.json({ ok: true, stale_count: stale.length });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
