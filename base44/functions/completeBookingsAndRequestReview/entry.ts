@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
+import { escapeHtml } from '../../shared/escapeHtml.ts';
 
 function getClientEmails(booking) {
   const emails = [];
@@ -39,7 +40,10 @@ function buildPromoSection(furkidName) {
     + '</div>';
 }
 
-function buildReviewEmailHtml(clientName, furkidName, serviceName, isKinderPuppy, isCanineAssessment, isBehaviouralModification) {
+function buildReviewEmailHtml(rawClientName, rawFurkidName, rawServiceName, isKinderPuppy, isCanineAssessment, isBehaviouralModification) {
+  const clientName = escapeHtml(rawClientName);
+  const furkidName = escapeHtml(rawFurkidName);
+  const serviceName = escapeHtml(rawServiceName);
   const promoHtml = (isKinderPuppy || isCanineAssessment) ? buildPromoSection(furkidName) : '';
 
   let openingParagraphs;

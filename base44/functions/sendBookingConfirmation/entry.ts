@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import { escapeHtml } from '../../shared/escapeHtml.ts';
 
 function extractClientInfo(booking: any) {
     let clientMobile = booking.client_mobile || '';
@@ -152,17 +153,19 @@ function getProgramConfig(serviceType: string): ProgramConfig {
     };
 }
 
-function buildConfirmationEmailHtml(booking: any, clientName: string, furkidName: string): string {
+function buildConfirmationEmailHtml(booking: any, rawClientName: string, rawFurkidName: string): string {
+    const clientName = escapeHtml(rawClientName);
+    const furkidName = escapeHtml(rawFurkidName);
     const serviceType = booking.service_type || '';
-    const serviceName = booking.service_name || 'Training Service';
+    const serviceName = escapeHtml(booking.service_name || 'Training Service');
     const config = getProgramConfig(serviceType);
     const totalPrice = Number(booking.total_price || 0).toFixed(2);
 
     const isGroupClass = serviceType === 'basic_manners_group_class';
     const address = isGroupClass
         ? '73 Redhill Road MSCP, Level 7'
-        : (booking.client_address || booking.clients?.[0]?.client_address || booking.clients?.[0]?.clientAddress || '');
-    const postalCode = booking.client_postal_code || booking.clients?.[0]?.client_postal_code || '';
+        : escapeHtml(booking.client_address || booking.clients?.[0]?.client_address || booking.clients?.[0]?.clientAddress || '');
+    const postalCode = escapeHtml(booking.client_postal_code || booking.clients?.[0]?.client_postal_code || '');
 
     const firstSession = booking.session_dates?.[0];
     const firstDate = firstSession ? formatDate(firstSession.date) : '';
@@ -292,7 +295,7 @@ function buildConfirmationEmailHtml(booking: any, clientName: string, furkidName
     let productsRowsHtml = '';
     if (booking.product_selections && booking.product_selections.length > 0) {
         const productLines = booking.product_selections.map((p: any) =>
-            `<tr><td style="padding: 4px 0; color: #475569; font-size: 13px; padding-left: 12px;">• ${p.product_name} × ${p.quantity}</td><td style="padding: 4px 0; text-align: right; color: #475569; font-size: 13px;">$${Number(p.discounted_price * p.quantity).toFixed(2)}</td></tr>`
+            `<tr><td style="padding: 4px 0; color: #475569; font-size: 13px; padding-left: 12px;">• ${escapeHtml(p.product_name)} × ${p.quantity}</td><td style="padding: 4px 0; text-align: right; color: #475569; font-size: 13px;">$${Number(p.discounted_price * p.quantity).toFixed(2)}</td></tr>`
         ).join('');
         productsRowsHtml = `
             <tr><td colspan="2" style="padding: 8px 0 2px 0; font-size: 13px; font-weight: 600; color: #1e293b; border-top: 1px solid #e2e8f0;">Products Ordered</td></tr>
@@ -514,24 +517,24 @@ Deno.serve(async (req) => {
                     const startTime = firstSession?.start_time || '';
                     const serviceType = booking.service_type || '';
                     const isGroupClass = serviceType === 'basic_manners_group_class';
-                    const location = isGroupClass
+                    const location = escapeHtml(isGroupClass
                         ? '73 Redhill Road MSCP, Level 7'
                         : (booking.client_address
                             ? `${booking.client_address}${booking.client_postal_code ? ', ' + booking.client_postal_code : ''}`
-                            : (booking.clients?.[0]?.client_address || booking.clients?.[0]?.clientAddress || 'N/A'));
+                            : (booking.clients?.[0]?.client_address || booking.clients?.[0]?.clientAddress || 'N/A')));
 
-                    const adminClientName = clientName;
-                    const adminFurkidName = furkidName;
-                    const adminMobile = clientMobile || 'N/A';
+                    const adminClientName = escapeHtml(clientName);
+                    const adminFurkidName = escapeHtml(furkidName);
+                    const adminMobile = escapeHtml(clientMobile || 'N/A');
                     const totalPrice = Number(booking.total_price || 0).toFixed(2);
-                    const serviceName = booking.service_name || 'Training Service';
+                    const serviceName = escapeHtml(booking.service_name || 'Training Service');
 
-                    const adminSubject = `${adminClientName} & ${adminFurkidName}, enrolled ${serviceName} - $${totalPrice}`;
+                    const adminSubject = `${clientName} & ${furkidName}, enrolled ${booking.service_name || 'Training Service'} - $${totalPrice}`;
 
                     let productsHtml = '';
                     if (booking.product_selections && booking.product_selections.length > 0) {
                         const productLines = booking.product_selections.map((p: any) =>
-                            `<li>${p.product_name} × ${p.quantity} — $${Number(p.discounted_price * p.quantity).toFixed(2)}</li>`
+                            `<li>${escapeHtml(p.product_name)} × ${p.quantity} — $${Number(p.discounted_price * p.quantity).toFixed(2)}</li>`
                         ).join('');
                         productsHtml = `<p><strong>Products ordered:</strong></p><ul>${productLines}</ul>`;
                     } else {

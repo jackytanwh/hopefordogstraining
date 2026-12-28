@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
+import { escapeHtml } from '../../shared/escapeHtml.ts';
 
 const ALERT_EMAIL = 'jacky@hopefordogs.sg';
 
@@ -33,9 +34,9 @@ export default async function(req) {
 
     const rows = stale.map(b => `
       <tr>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #e2e8f0; color: #1e293b; font-weight: 600;">${b.service_name || 'Service'}</td>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #e2e8f0; color: #334155;">${b.client_name || b.clients?.[0]?.client_name || '-'}</td>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #e2e8f0; color: #334155;">${b.client_email || b.clients?.[0]?.client_email || '-'}</td>
+        <td style="padding: 10px 12px; border-bottom: 1px solid #e2e8f0; color: #1e293b; font-weight: 600;">${escapeHtml(b.service_name || 'Service')}</td>
+        <td style="padding: 10px 12px; border-bottom: 1px solid #e2e8f0; color: #334155;">${escapeHtml(b.client_name || b.clients?.[0]?.client_name || '-')}</td>
+        <td style="padding: 10px 12px; border-bottom: 1px solid #e2e8f0; color: #334155;">${escapeHtml(b.client_email || b.clients?.[0]?.client_email || '-')}</td>
         <td style="padding: 10px 12px; border-bottom: 1px solid #e2e8f0; color: #334155;">${formatDateTime(b.created_date)}</td>
         <td style="padding: 10px 12px; border-bottom: 1px solid #e2e8f0; color: #334155;">$${(b.total_price ?? 0).toFixed(2)}</td>
       </tr>

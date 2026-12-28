@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
+import { escapeHtml } from '../../shared/escapeHtml.ts';
 
 function formatDate(dateStr) {
   const d = new Date(dateStr);
@@ -34,8 +35,10 @@ function getFurkidName(booking) {
   return 'your furkid';
 }
 
-function buildReminderHtml(booking, session, clientName, furkidName) {
-  const serviceName = booking.service_name || 'Training Service';
+function buildReminderHtml(booking, session, rawClientName, rawFurkidName) {
+  const clientName = escapeHtml(rawClientName);
+  const furkidName = escapeHtml(rawFurkidName);
+  const serviceName = escapeHtml(booking.service_name || 'Training Service');
   const sessionDate = formatDate(session.date);
   const startTime = session.start_time || '';
   const endTime = session.end_time || '';
@@ -44,8 +47,8 @@ function buildReminderHtml(booking, session, clientName, furkidName) {
   const isGroupClass = serviceType === 'basic_manners_group_class';
   const address = isGroupClass
     ? '73 Redhill Road MSCP, Level 7'
-    : (booking.client_address || booking.clients?.[0]?.client_address || '');
-  const postalCode = booking.client_postal_code || booking.clients?.[0]?.client_postal_code || '';
+    : escapeHtml(booking.client_address || booking.clients?.[0]?.client_address || '');
+  const postalCode = escapeHtml(booking.client_postal_code || booking.clients?.[0]?.client_postal_code || '');
 
   return `
   <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #f1f5f9;">

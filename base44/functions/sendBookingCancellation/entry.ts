@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import { escapeHtml } from '../../shared/escapeHtml.ts';
 
 function extractClientInfo(booking: any) {
     let clientMobile = booking.client_mobile || '';
@@ -78,6 +79,7 @@ Deno.serve(async (req) => {
                 const cancelSubject = `Booking Cancelled: ${booking.service_name || 'Training Service'}`;
                 const sentTo: string[] = [];
 
+                const safeServiceName = escapeHtml(booking.service_name || 'Training Service');
                 const buildCancelHtml = (name: string, dog: string) => `
                     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #f1f5f9;">
                         <div style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); padding: 40px 24px; text-align: center; border-radius: 12px 12px 0 0;">
@@ -89,10 +91,10 @@ Deno.serve(async (req) => {
                         </div>
                         <div style="background: white; padding: 32px 24px; border: 1px solid #e2e8f0; border-top: none;">
                             <p style="font-size: 16px; color: #334155;">Hi ${name},</p>
-                            <p style="font-size: 15px; color: #475569; line-height: 1.6;">Your booking for <strong>${booking.service_name || 'Training Service'}</strong> with <strong>${dog}</strong> has been cancelled.</p>
+                            <p style="font-size: 15px; color: #475569; line-height: 1.6;">Your booking for <strong>${safeServiceName}</strong> with <strong>${dog}</strong> has been cancelled.</p>
                             <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 20px; margin: 20px 0;">
                                 <table style="width: 100%; border-collapse: collapse;">
-                                    <tr><td style="padding: 6px 0; color: #64748b; font-size: 14px;">Service</td><td style="padding: 6px 0; text-align: right; color: #334155; font-size: 14px; font-weight: 600;">${booking.service_name || 'Training Service'}</td></tr>
+                                    <tr><td style="padding: 6px 0; color: #64748b; font-size: 14px;">Service</td><td style="padding: 6px 0; text-align: right; color: #334155; font-size: 14px; font-weight: 600;">${safeServiceName}</td></tr>
                                     <tr><td style="padding: 6px 0; color: #64748b; font-size: 14px;">Booking ID</td><td style="padding: 6px 0; text-align: right; color: #334155; font-size: 14px;">${booking.id}</td></tr>
                                     ${booking.total_price ? `<tr><td style="padding: 6px 0; color: #64748b; font-size: 14px;">Amount</td><td style="padding: 6px 0; text-align: right; color: #ef4444; font-size: 14px; font-weight: 600;">$${Number(booking.total_price).toFixed(2)}</td></tr>` : ''}
                                 </table>
@@ -122,7 +124,7 @@ Deno.serve(async (req) => {
                                 from: fromAddress,
                                 to: [cEmail],
                                 subject: cancelSubject,
-                                html: buildCancelHtml(cName, cFurkid),
+                                html: buildCancelHtml(escapeHtml(cName), escapeHtml(cFurkid)),
                             });
                             sentTo.push(cEmail);
                             console.log(`✅ Personalized cancellation email sent to ${cEmail} (${cName} & ${cFurkid})`);
@@ -137,7 +139,7 @@ Deno.serve(async (req) => {
                             from: fromAddress,
                             to: [recipientEmail],
                             subject: cancelSubject,
-                            html: buildCancelHtml(clientName, furkidName),
+                            html: buildCancelHtml(escapeHtml(clientName), escapeHtml(furkidName)),
                         });
                         sentTo.push(recipientEmail);
                         console.log(`✅ Cancellation email sent to ${recipientEmail}`);

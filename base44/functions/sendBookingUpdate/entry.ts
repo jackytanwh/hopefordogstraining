@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import { escapeHtml } from '../../shared/escapeHtml.ts';
 
 function extractClientInfo(booking: any) {
     let clientMobile = booking.client_mobile || '';
@@ -67,6 +68,8 @@ Deno.serve(async (req) => {
             });
         }
 
+        const safeServiceName = escapeHtml(booking.service_name || 'Training Service');
+
         // Build email subject + body builder (personalized per client name + dog name)
         let emailSubject = '';
         let buildEmailBody: (name: string, dog: string) => string;
@@ -105,10 +108,10 @@ Deno.serve(async (req) => {
                 </div>
                 <div style="background: white; padding: 32px 24px; border: 1px solid #e2e8f0; border-top: none;">
                     <p style="font-size: 16px; color: #334155;">Hi ${name},</p>
-                    <p style="font-size: 15px; color: #475569; line-height: 1.6;">Your booking for <strong>${booking.service_name}</strong> with <strong>${dog}</strong> has been officially confirmed by our team.</p>
+                    <p style="font-size: 15px; color: #475569; line-height: 1.6;">Your booking for <strong>${safeServiceName}</strong> with <strong>${dog}</strong> has been officially confirmed by our team.</p>
                     <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 20px; margin: 20px 0;">
                         <table style="width: 100%; border-collapse: collapse;">
-                            <tr><td style="padding: 6px 0; color: #64748b; font-size: 14px;">Service</td><td style="padding: 6px 0; text-align: right; color: #334155; font-size: 14px; font-weight: 600;">${booking.service_name}</td></tr>
+                            <tr><td style="padding: 6px 0; color: #64748b; font-size: 14px;">Service</td><td style="padding: 6px 0; text-align: right; color: #334155; font-size: 14px; font-weight: 600;">${safeServiceName}</td></tr>
                             <tr><td style="padding: 6px 0; color: #64748b; font-size: 14px;">Booking ID</td><td style="padding: 6px 0; text-align: right; color: #334155; font-size: 14px;">${booking.id}</td></tr>
                             ${booking.total_price ? `<tr><td style="padding: 6px 0; color: #64748b; font-size: 14px;">Amount</td><td style="padding: 6px 0; text-align: right; color: #16a34a; font-size: 20px; font-weight: 700;">$${Number(booking.total_price).toFixed(2)}</td></tr>` : ''}
                         </table>
@@ -129,10 +132,10 @@ Deno.serve(async (req) => {
                 </div>
                 <div style="background: white; padding: 32px 24px; border: 1px solid #e2e8f0; border-top: none;">
                     <p style="font-size: 16px; color: #334155;">Hi ${name},</p>
-                    <p style="font-size: 15px; color: #475569; line-height: 1.6;">Your booking for <strong>${booking.service_name}</strong> with <strong>${dog}</strong> has been updated.</p>
+                    <p style="font-size: 15px; color: #475569; line-height: 1.6;">Your booking for <strong>${safeServiceName}</strong> with <strong>${dog}</strong> has been updated.</p>
                     <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 20px; margin: 20px 0;">
                         <table style="width: 100%; border-collapse: collapse;">
-                            <tr><td style="padding: 6px 0; color: #64748b; font-size: 14px;">Service</td><td style="padding: 6px 0; text-align: right; color: #334155; font-size: 14px; font-weight: 600;">${booking.service_name}</td></tr>
+                            <tr><td style="padding: 6px 0; color: #64748b; font-size: 14px;">Service</td><td style="padding: 6px 0; text-align: right; color: #334155; font-size: 14px; font-weight: 600;">${safeServiceName}</td></tr>
                             <tr><td style="padding: 6px 0; color: #64748b; font-size: 14px;">Booking ID</td><td style="padding: 6px 0; text-align: right; color: #334155; font-size: 14px;">${booking.id}</td></tr>
                         </table>
                     </div>
@@ -184,7 +187,7 @@ Deno.serve(async (req) => {
                                 from: fromAddress,
                                 to: [cEmail],
                                 subject: emailSubject,
-                                html: buildEmailBody(cName, cFurkid),
+                                html: buildEmailBody(escapeHtml(cName), escapeHtml(cFurkid)),
                             });
                             sentTo.push(cEmail);
                             console.log(`✅ Personalized update email sent to ${cEmail} (${cName} & ${cFurkid})`);
@@ -199,7 +202,7 @@ Deno.serve(async (req) => {
                             from: fromAddress,
                             to: [recipientEmail],
                             subject: emailSubject,
-                            html: buildEmailBody(clientName, furkidName),
+                            html: buildEmailBody(escapeHtml(clientName), escapeHtml(furkidName)),
                         });
                         sentTo.push(recipientEmail);
                         console.log(`✅ Update email sent to ${recipientEmail}`);

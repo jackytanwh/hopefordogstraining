@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
+import { escapeHtml } from '../../shared/escapeHtml.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -57,11 +58,11 @@ Deno.serve(async (req) => {
           <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
             <tr style="background: #f1f5f9;">
               <td style="padding: 10px; font-weight: bold; border: 1px solid #e2e8f0;">Client</td>
-              <td style="padding: 10px; border: 1px solid #e2e8f0;">${clientName}</td>
+              <td style="padding: 10px; border: 1px solid #e2e8f0;">${escapeHtml(clientName)}</td>
             </tr>
             <tr>
               <td style="padding: 10px; font-weight: bold; border: 1px solid #e2e8f0;">Furkid</td>
-              <td style="padding: 10px; border: 1px solid #e2e8f0;">${furkidName}</td>
+              <td style="padding: 10px; border: 1px solid #e2e8f0;">${escapeHtml(furkidName)}</td>
             </tr>
             <tr style="background: #f1f5f9;">
               <td style="padding: 10px; font-weight: bold; border: 1px solid #e2e8f0;">Session</td>
@@ -69,11 +70,11 @@ Deno.serve(async (req) => {
             </tr>
             <tr>
               <td style="padding: 10px; font-weight: bold; border: 1px solid #e2e8f0;">Email</td>
-              <td style="padding: 10px; border: 1px solid #e2e8f0;">${clientEmail}</td>
+              <td style="padding: 10px; border: 1px solid #e2e8f0;">${escapeHtml(clientEmail)}</td>
             </tr>
             <tr style="background: #f1f5f9;">
               <td style="padding: 10px; font-weight: bold; border: 1px solid #e2e8f0;">Mobile</td>
-              <td style="padding: 10px; border: 1px solid #e2e8f0;">${clientMobile}</td>
+              <td style="padding: 10px; border: 1px solid #e2e8f0;">${escapeHtml(clientMobile)}</td>
             </tr>
           </table>
           <p style="color: #64748b; font-size: 14px;">Sent automatically by Hopefordogs booking system.</p>
