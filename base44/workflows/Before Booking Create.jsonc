@@ -1,0 +1,70 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "before_booking_create",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "check_status": {
+          "switch": [
+            {
+              "when": "${ (.trigger.data.proposed.booking_status // \"pending\") == \"pending\" }",
+              "then": "allow_create",
+              "x-base44": {
+                "title": "New booking is pending"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "block_create"
+            }
+          ]
+        }
+      },
+      {
+        "allow_create": {
+          "call": "calculate_field",
+          "with": {
+            "field": "response",
+            "value": {
+              "allow": true
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Continue"
+          }
+        }
+      },
+      {
+        "block_create": {
+          "call": "calculate_field",
+          "with": {
+            "field": "response",
+            "value": {
+              "allow": false,
+              "reason": "A new booking must start as pending. Please complete the booking form so payment can be verified."
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Block non-pending status"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": "${ .trigger.data.entity_name == \"Booking\" and .trigger.data.operation == \"create\" }",
+    "config": {
+      "trigger_type": "hook",
+      "events": [],
+      "hook_type": "entity_before_write"
+    }
+  },
+  "name": "Before Booking Create",
+  "description": "New bookings may only be created as pending. Confirmation happens solely in the server-side payment paths after HitPay verification."
+}

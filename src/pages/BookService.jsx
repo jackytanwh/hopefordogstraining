@@ -526,8 +526,13 @@ export default function BookService() {
       console.log('=== FINAL BOOKING DATA TO SUBMIT ===');
       console.log(JSON.stringify(bookingData, null, 2));
       
-      console.log('Calling base44.entities.Booking.create...');
-      const booking = await base44.entities.Booking.create(bookingData);
+      console.log('Calling createBooking...');
+      const bookingResponse = await base44.functions.invoke('createBooking', bookingData);
+      const booking = bookingResponse?.data?.booking;
+
+      if (!booking?.id) {
+        throw new Error('Failed to create booking');
+      }
       
       console.log('✅ Booking created successfully! ID:', booking.id);
       
