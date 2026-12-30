@@ -113,6 +113,17 @@ export function computeBookingComponents(booking: any) {
   };
 }
 
+// The promo code a booking may use: active and still under its usage cap.
+async function findUsablePromo(base44: any, code: any) {
+  if (!code) return null;
+  const codes = await base44.asServiceRole.entities.PromoCode
+    .filter({ code: String(code).trim().toUpperCase() })
+    .catch(() => []);
+  return (codes || []).find(
+    (p: any) => p && p.active && (!p.max_uses || num(p.usage_count, 0) < num(p.max_uses, 0))
+  ) || null;
+}
+
 // All totals this booking could legitimately have (with and without a valid promo code).
 export async function getVerifiedTotals(base44: any, booking: any): Promise<number[] | null> {
   const components = computeBookingComponents(booking);
@@ -124,12 +135,7 @@ export async function getVerifiedTotals(base44: any, booking: any): Promise<numb
 
   const code = booking?.promo_code;
   if (code) {
-    const codes = await base44.asServiceRole.entities.PromoCode
-      .filter({ code: String(code).trim().toUpperCase() })
-      .catch(() => []);
-    const promo = (codes || []).find(
-      (p: any) => p && p.active && (!p.max_uses || num(p.usage_count, 0) < num(p.max_uses, 0))
-    );
+    const promo = await findUsablePromo(base44, code);
     if (promo) {
       const value = num(promo.discount_value, 0);
       const discount = promo.discount_type === 'percentage'
@@ -140,6 +146,20 @@ export async function getVerifiedTotals(base44: any, booking: any): Promise<numb
   }
 
   return totals;
+}
+
+// Consumes one use of the promo code a booking actually applied. This runs on the
+// server because the browser's counter is not trusted (and cannot write the record),
+// so a capped code reaches its limit instead of being reusable forever.
+export async function consumePromoUsage(base44: any, booking: any): Promise<boolean> {
+  const promo = await findUsablePromo(base44, booking?.promo_code);
+  if (!promo) return false;
+
+  // findUsablePromo already confirmed the code is active and under its cap.
+  await base44.asServiceRole.entities.PromoCode.update(promo.id, {
+    usage_count: num(promo.usage_count, 0) + 1,
+  });
+  return true;
 }
 
 export function bookingTotalIsVerified(storedTotal: any, totals: number[]): boolean {

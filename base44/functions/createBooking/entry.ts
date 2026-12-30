@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
-import { computeBookingComponents, getVerifiedTotals } from '../../shared/bookingPrice.ts';
+import { computeBookingComponents, getVerifiedTotals, consumePromoUsage } from '../../shared/bookingPrice.ts';
 import { findSlotConflicts } from '../../shared/slotAvailability.ts';
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
@@ -57,6 +57,15 @@ export default async function (req: Request): Promise<Response> {
 
     // Created with the caller's own token so the booking stays theirs.
     const booking = await base44.entities.Booking.create(bookingData);
+
+    // A used promo code is counted here, on the server, where the browser cannot
+    // skip it; totals[1] exists only when the submitted code was still usable.
+    if (totals.length > 1) {
+      await consumePromoUsage(base44, bookingData).catch((error) => {
+        console.error('❌ Could not record promo usage:', error?.message);
+      });
+    }
+
     return Response.json({ booking });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

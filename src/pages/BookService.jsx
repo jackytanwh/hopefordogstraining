@@ -596,17 +596,6 @@ export default function BookService() {
 
       const paymentAmount = finalTotal !== null ? finalTotal : pricing.total;
 
-      // Increment promo code usage if applied
-      if (promoApplied?.id) {
-        try {
-          await base44.entities.PromoCode.update(promoApplied.id, {
-            usage_count: (promoApplied.usage_count || 0) + 1
-          });
-        } catch (e) {
-          console.warn('Could not update promo usage count:', e);
-        }
-      }
-
       const useClientsArray = isFYOG || isGroupClass || (isKinderPuppy && (formData.kinderPuppyCount || 1) > 1);
       const primaryClient = useClientsArray ? getPrimaryClientContact(formData.clients || []) : null;
       const prefillName = firstNonEmptyValue(primaryClient?.name, formData.clientName);
