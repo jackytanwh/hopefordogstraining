@@ -8,13 +8,14 @@ export default function Unsubscribe() {
     useEffect(() => {
         const urlParams = new URLSearchParams(window.location.search);
         const id = urlParams.get("id");
+        const token = urlParams.get("token");
 
-        if (!id) {
+        if (!id || !token) {
             setStatus("error");
             return;
         }
 
-        base44.functions.invoke("unsubscribeLead", { id })
+        base44.functions.invoke("unsubscribeLead", { id, token })
             .then(() => setStatus("success"))
             .catch(() => setStatus("error"));
     }, []);

@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { createUnsubscribeToken } from '../../shared/unsubscribeToken.ts';
 
 function buildBirthdayEmailHtml(clientName, furkidName, unsubscribeUrl) {
     return `
@@ -111,7 +112,7 @@ Deno.serve(async (req) => {
         for (const lead of eligible) {
             const clientName = lead.client_name || 'Valued Client';
             const furkidName = lead.furkid_name || 'your furkid';
-            const unsubscribeUrl = `${APP_DOMAIN}/unsubscribe?id=${lead.id}`;
+            const unsubscribeUrl = `${APP_DOMAIN}/unsubscribe?id=${lead.id}&token=${await createUnsubscribeToken(lead.id)}`;
 
             try {
                 await resend.emails.send({
