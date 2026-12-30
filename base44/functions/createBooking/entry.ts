@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 import { computeBookingComponents, getVerifiedTotals } from '../../shared/bookingPrice.ts';
+import { findSlotConflicts } from '../../shared/slotAvailability.ts';
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
 
@@ -31,6 +32,13 @@ export default async function (req: Request): Promise<Response> {
     // when the submitted promo code is active and still usable.
     const total = totals.length > 1 ? totals[1] : totals[0];
     const promoDiscount = totals.length > 1 ? round2(totals[0] - total) : 0;
+
+    // Availability is re-checked here because the booking form's slot filter runs in
+    // the browser and can be bypassed; without this a caller could claim every slot.
+    const conflicts = await findSlotConflicts(base44, payload.service_type, payload.session_dates, user.id);
+    if (conflicts.length > 0) {
+      return Response.json({ error: conflicts[0] }, { status: 409 });
+    }
 
     const bookingData: Record<string, any> = {
       ...payload,
